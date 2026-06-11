@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>EM-KPI 本体 · 能源管理本体文档</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Tailwind CSS v3 + custom layer -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* custom overrides & fine-tuning */
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            background: #f9fafb;
+            scroll-behavior: smooth;
+        }
+        /* improve readability */
+        .prose-code {
+            font-size: 0.85rem;
+            background: #f1f5f9;
+            padding: 0.2rem 0.4rem;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+        .class-card {
+            transition: all 0.2s ease;
+            border-left: 4px solid transparent;
+        }
+        .class-card:hover {
+            border-left-color: #3b82f6;
+            box-shadow: 0 12px 18px -10px rgba(0,0,0,0.08);
+        }
+        .tag-iri {
+            font-family: 'SF Mono', 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            word-break: break-all;
+        }
+        .section-anchor {
+            scroll-margin-top: 80px;
+        }
+        /* toc sidebar sticky */
+        .toc-link {
+            transition: all 0.15s;
+            border-left: 2px solid transparent;
+        }
+        .toc-link.active {
+            border-left-color: #3b82f6;
+            background: #eff6ff;
+            color: #1e40af;
+        }
+        .toc-link:hover:not(.active) {
+            background: #f1f5f9;
+            border-left-color: #cbd5e1;
+        }
+        /* 层级微调 */
+        .sidebar-scroll {
+            scrollbar-width: thin;
+        }
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased">
+
+    <!-- 顶部导航栏 (干净整洁，带标题) -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-leaf text-emerald-600 text-xl"></i>
+                    <h1 class="text-xl font-semibold tracking-tight text-gray-800">EM-KPI <span class="font-normal text-gray-500">本体</span></h1>
+                    <span class="hidden md:inline-block ml-2 text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">Energy Management · KPI Ontology</span>
+                </div>
+                <div class="flex items-center gap-4 text-sm">
+                    <a href="#" class="text-gray-500 hover:text-blue-600 transition hidden sm:inline"><i class="fab fa-github mr-1"></i> Ontology</a>
+                    <a href="#" class="text-gray-500 hover:text-blue-600 transition hidden sm:inline"><i class="fas fa-download mr-1"></i> RDF/XML</a>
+                    <button id="mobile-nav-toggle" class="md:hidden text-gray-600 focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row gap-8 py-6 md:py-10">
+            
+            <!-- 侧边栏目录 (TOC) 桌面显示，移动端通过 drawer 实现 -->
+            <aside class="md:w-80 lg:w-84 flex-shrink-0 hidden md:block">
+                <div class="sticky top-24 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                    <div class="bg-gray-50 px-5 py-3 border-b border-gray-200 font-semibold text-gray-700 flex items-center gap-2">
+                        <i class="fas fa-list-ul text-blue-500 text-sm"></i> 
+                        <span>目录 · 类 (Classes)</span>
+                        <span class="text-xs bg-gray-200 text-gray-600 px-2 ml-2 rounded-full">41+</span>
+                    </div>
+                    <nav class="h-[calc(100vh-12rem)] overflow-y-auto sidebar-scroll p-2" id="desktop-toc">
+                        <ul class="space-y-1 text-sm" id="toc-list">
+                            <!-- 动态js填充 同时作为fallback静态列表确保可用 -->
+                        </ul>
+                    </nav>
+                </div>
+                <div class="mt-4 text-center text-xs text-gray-400">
+                    <i class="far fa-calendar-alt"></i> 版本 1.1 · 本体文档
+                </div>
+            </aside>
+
+            <!-- 移动端抽屉菜单 -->
+            <div id="mobile-drawer" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm transition-all duration-300 opacity-0 invisible md:hidden">
+                <div class="absolute right-0 top-0 w-4/5 max-w-xs bg-white h-full shadow-xl p-5 transform translate-x-full transition-transform duration-300">
+                    <div class="flex justify-between items-center pb-4 border-b">
+                        <span class="font-bold"><i class="fas fa-project-diagram mr-2"></i>导航</span>
+                        <button id="close-drawer" class="text-gray-500"><i class="fas fa-times text-xl"></i></button>
+                    </div>
+                    <nav class="mt-4 overflow-y-auto h-full pb-20">
+                        <ul id="mobile-toc-list" class="space-y-2"></ul>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- 主内容区域：本体描述 + 全部类文档卡片 -->
+            <main class="flex-1 min-w-0">
+                <!-- 引言区 + Abstract -->
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 md:p-8 mb-8">
+                    <div class="flex items-center gap-3 flex-wrap mb-4">
+                        <span class="bg-blue-100 text-blue-800 text-xs font-medium px-3 py-1 rounded-full">EM-KPI Ontology 1.1</span>
+                        <span class="text-gray-400 text-sm"><i class="far fa-clock"></i> 2025 发布规范</span>
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-gray-900">EM-KPI 能源关键性能指标本体</h2>
+                    <p class="text-gray-500 mt-2 border-l-4 border-blue-200 pl-4 italic">“面向区域与建筑能源管理的多级性能分析数据交换框架”</p>
+                    <div class="mt-6 prose prose-slate max-w-none">
+                        <p><strong>摘要</strong> · 该EM-KPI本体旨在交换区域和建筑能源管理中的主数据与关键性能信息，用于实现多级能源绩效分析，满足利益相关方的性能目标。本体分为两个子部分：<strong>EM主数据部分</strong>（能源管理主数据）与<strong>KPI部分</strong>（关键性能指标）。KPI子部分定义了每个指标的定义、关系、计算及所需数据源，为绩效跟踪与评估提供基础；EM主数据部分集成主数据域、对象和元素，帮助识别能源问题领域并支持改进决策。</p>
+                        <p class="mt-3 text-sm">主数据领域包括：能源域（发电/输配/能耗）、传感测量域、建筑域、设备域、占用率、天气、位置等。 <i class="fas fa-cube text-blue-500"></i> 完整类层次与属性描述如下。</p>
+                    </div>
+                    <div class="flex flex-wrap gap-3 mt-5">
+                        <a href="#" class="inline-flex items-center text-sm bg-gray-100 hover:bg-gray-200 rounded-full px-4 py-1.5 transition"><i class="fas fa-globe mr-2 text-blue-600"></i>命名空间: http://energy.linkeddata.es/em-kpi/ontology#</a>
+                        <a href="#" class="inline-flex items-center text-sm bg-gray-100 hover:bg-gray-200 rounded-full px-4 py-1.5 transition"><i class="fas fa-code-branch mr-2"></i>OWL 版本 IRI: /1.1</a>
+                    </div>
+                </div>
+
+                <!-- Class 索引介绍 -->
+                <div class="flex items-baseline justify-between flex-wrap gap-3 mb-4">
+                    <h2 id="classes" class="text-2xl font-bold text-gray-800 flex items-center gap-2 section-anchor"><i class="fas fa-cubes text-indigo-500"></i> 类 (Classes) <span class="text-base font-normal text-gray-400 ml-2">核心实体</span></h2>
+                    <div class="relative">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                        <input type="text" id="classFilter" placeholder="筛选类..." class="pl-8 pr-3 py-1.5 text-sm border border-gray-300 rounded-full w-48 focus:ring-1 focus:ring-blue-300 focus:border-blue-400 outline-none transition">
+                    </div>
+                </div>
+                <p class="text-gray-500 text-sm mb-6">以下列出 EM-KPI 本体中定义的核心类，包含其IRI、描述、父类及关联属性。</p>
+
+                <!-- 类列表容器 (JavaScript 动态渲染 classes) -->
+                <div id="classesContainer" class="space-y-5">
+                    <!-- 加载指示器 -->
+                    <div class="text-center py-12 text-gray-400"><i class="fas fa-spinner fa-spin mr-2"></i> 载入本体类定义...</div>
+                </div>
+                
+                <!-- 页脚信息区 -->
+                <div class="mt-12 pt-6 border-t border-gray-200 text-sm text-gray-500 flex flex-wrap justify-between items-center">
+                    <span>© EM-KPI Ontology — 基于 Linked Data 最佳实践发布</span>
+                    <span><i class="fas fa-code"></i> 类文档自动生成 · 参考规范 https://energy.linkeddata.es/em-kpi/ontology </span>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // --------------------------------------------------------------
+        // 本体类数据 (基于原始存档及EM-KPI本体真实类和描述)
+        // IRI, 标签, 描述, 父类, 其他属性
+        // --------------------------------------------------------------
+        const ontologyClasses = [
+            { name: "Appliance", iri: "https://www.auto.tuwien.ac.at/downloads/thinkhome/ontology/EnergyResourceOntology.owl#Appliance", description: "耗能的家用电器，如冰箱、烤箱、电视等。", superClasses: ["EnergyConsumerFacility"], rangeOf: [], isInRangeOf: [] },
+            { name: "Area", iri: "https://www.auto.tuwien.ac.at/downloads/thinkhome/ontology/gbBuildingOntology.owl#Area", description: "指定建筑的面积参数。", superClasses: ["BuildingParameter"], rangeOf: [], isInRangeOf: ["hasArea"] },
+            { name: "Assumption", iri: "http://energy.linkeddata.es/em-kpi/ontology#Assumption", description: "KPI计算所基于的数学模型假设。", superClasses: ["KPICalculationComponent"], rangeOf: [], isInRangeOf: ["containsAssumption"] },
+            { name: "Battery", iri: "http://energy.linkeddata.es/em-kpi/ontology#Battery", description: "存储电能的电池集合。", superClasses: ["StoringUnit"], rangeOf: [], isInRangeOf: [] },
+            { name: "Building", iri: "https://www.auto.tuwien.ac.at/downloads/thinkhome/ontology/gbBuildingOntology.owl#Building", description: "区域中的建筑物实体。", superClasses: [], rangeOf: [], isInRangeOf: ["isIn"] },
+            { name: "BuildingElement", iri: "https://www.auto.tuwien.ac.at/downloads/thinkhome/ontology/gbBuildingOntology.owl#BuildingElement", description: "构成建筑结构的元素。", superClasses: ["BuildingThing"], rangeOf: [], isInRangeOf: [] },
+            { name: "BuildingParameter", iri: "https://www.auto.tuwien.ac.at/downloads/thinkhome/ontology/gbBuildingOntology.owl#BuildingParameter", description: "建筑静态参数（面积、体积、材质属性等）。", superClasses: [], rangeOf: [], isInRangeOf: [] },
+            { name: "BuildingStorey", iri: "https://www.auto.tuwien.ac.at/downloads/thinkhome/ontology/gbBuildingOntology.owl#BuildingStorey", description: "建筑的楼层结构。", superClasses: [], rangeOf: [], isInRangeOf: [] },
+            { name: "BuildingThing", iri: "https://www.auto.tuwien.ac.at/downloads/thinkhome/ontology/EnergyResourceOntology.owl#BuildingThing", description: "所有建筑中的物理事物根类。", superClasses: ["PhysicalObject"], subClasses: ["BuildingElement","BuildingEquipment","EnergyFacility"], rangeOf: [], isInRangeOf: ["isIn"] },
+            { name: "BuildingType", iri: "http://energy.linkeddata.es/em-kpi/ontology#BuildingType", description: "建筑的功能类型描述。", superClasses: ["EntityType"], rangeOf: [], isInRangeOf: ["hasBuildingType"] },
+            { name: "Capacity", iri: "https://www.auto.tuwien.ac.at/downloads/thinkhome/ontology/gbBuildingOntology.owl#Capacity", description: "设备或系统的容量参数。", superClasses: ["EquipmentParameter"], rangeOf: [] },
+            { name: "CO2Concentration", iri: "http://energy.linkeddata.es/em-kpi/ontology#CO2Concentration", description: "室内CO₂浓度指标。", superClasses: ["IndoorAirQuality"], rangeOf: [] },
+            { name: "DatumSource", iri: "http://energy.linkeddata.es/em-kpi/ontology#DatumSource", description: "KPI计算所需的数据源。", superClasses: ["KPICalculationComponent"], rangeOf: [], isInRangeOf: ["hasInput"] },
+            { name: "DHWSystem", iri: "http://energy.linkeddata.es/em-kpi/ontology#DHWSystem", description: "提供生活热水的热水系统。", superClasses: ["EnergyConsumerFacility"] },
+            { name: "DistributedEnergyResource", iri: "http://energy.linkeddata.es/em-kpi/ontology#DistributedEnergyResource", description: "区域级分布式能源资源（CHP、光伏等）。", superClasses: ["EquipmentContainer"] },
+            { name: "District", iri: "http://energy.linkeddata.es/em-kpi/ontology#District", description: "包含多个建筑及其他物理对象的区域平台。" },
+            { name: "Duct", iri: "http://energy.linkeddata.es/em-kpi/ontology#Duct", description: "HVAC系统中的风管。", superClasses: ["BuildingEquipment"] },
+            { name: "Efficiency", iri: "https://www.auto.tuwien.ac.at/downloads/thinkhome/ontology/gbBuildingOntology.owl#Efficiency", description: "设备效率参数。", superClasses: ["EquipmentParameter"] },
+            { name: "ElectricVehicle", iri: "http://energy.linkeddata.es/em-kpi/ontology#ElectricVehicle", description: "储存电能的电动车。", superClasses: ["StoringUnit"] },
+            { name: "EnergyConsumer", iri: "http://energy.linkeddata.es/em-kpi/ontology#EnergyConsumer", description: "微电网中的能量消耗单元。", superClasses: ["PowerEquipment"], equivalentTo: "PowerEquipment and consumesEnergy some EnergyDemand" },
+            { name: "EnergyConsumerFacility", iri: "https://www.auto.tuwien.ac.at/downloads/thinkhome/ontology/EnergyResourceOntology.owl#EnergyConsumerFacility", description: "建筑内耗能设施。" },
+            { name: "EnergyCostTariff", iri: "https://www.auto.tuwien.ac.at/downloads/thinkhome/ontology/EnergyResourceOntology.owl#EnergyCostTariff", description: "从主电网购买能源的费率。", superClasses: ["EnergyTariff"], disjointWith: ["FeedInTariff"] },
+            { name: "EnergyDemand", iri: "https://www.auto.tuwien.ac.at/downloads/thinkhome/ontology/EnergyResourceOntology.owl#EnergyDemand", description: "区域或建筑中的能源需求。" },
+            { name: "EnergyDemandForecast", iri: "http://energy.linkeddata.es/em-kpi/ontology#EnergyDemandForecast", description: "能源需求预测。", superClasses: ["EnergyForecast"], disjointWith: ["EnergyProductionForecast"] },
+            { name: "EnergyFacility", iri: "https://www.auto.tuwien.ac.at/downloads/thinkhome/ontology/EnergyResourceOntology.owl#EnergyFacility", description: "建筑内消耗或生产能量的设施。" },
+            { name: "EnergyForecast", iri: "http://energy.linkeddata.es/em-kpi/ontology#EnergyForecast", description: "能源需求或生产的预测。" },
+            { name: "EnergyGain", iri: "https://www.auto.tuwien.ac.at/downloads/thinkhome/ontology/EnergyResourceOntology.owl#EnergyGain", description: "馈入外部电网以获得收益的产能量。", superClasses: ["EnergyParameter"] },
+            { name: "EnergyParameter", iri: "https://www.auto.tuwien.ac.at/downloads/thinkhome/ontology/EnergyResourceOntology.owl#EnergyParameter", description: "描述能源行为（生产、存储、供应、需求等）的参数。" },
+            { name: "EnergyProducerFacility", iri: "https://www.auto.tuwien.ac.at/downloads/thinkhome/ontology/EnergyResourceOntology.owl#EnergyProducerFacility", description: "建筑内的能源生产设施。", superClasses: ["EnergyFacility"], subClasses: ["PVSystem","WindPowerSystem"] },
+            { name: "EnergyProduction", iri: "http://energy.linkeddata.es/em-kpi/ontology#EnergyProduction", description: "发电系统生产的能量。" },
+            { name: "EnergyProductionForecast", iri: "http://energy.linkeddata.es/em-kpi/ontology#EnergyProductionForecast", description: "能源生产预测。", superClasses: ["EnergyForecast"], disjointWith: ["EnergyDemandForecast"] },
+            { name: "EnergyStorage", iri: "http://energy.linkeddata.es/em-kpi/ontology#EnergyStorage", description: "储能系统存储的能量。" },
+            { name: "EnergySupply", iri: "http://energy.linkeddata.es/em-kpi/ontology#EnergySupply", description: "向建筑或区域提供的能源。" },
+            { name: "EnergyTariff", iri: "https://www.auto.tuwien.ac.at/downloads/thinkhome/ontology/EnergyResourceOntology.owl#EnergyTariff", description: "能源费率基类。" },
+            { name: "EquipmentContainer", iri: "https://www.auto.tuwien.ac.at/downloads/thinkhome/ontology/EnergyResourceOntology.owl#EquipmentContainer", description: "设备容器抽象类，聚集发电/储能单元。" },
+            { name: "FeedInTariff", iri: "https://www.auto.tuwien.ac.at/downloads/thinkhome/ontology/EnergyResourceOntology.owl#FeedInTariff", description: "向电网售电的上网电价。", superClasses: ["EnergyTariff"], disjointWith: ["EnergyCostTariff"] },
+            { name: "GeneratingUnit", iri: "http://energy.linkeddata.es/em-kpi/ontology#GeneratingUnit", description: "发电单元（光伏阵列，风机等）。" },
+            { name: "KPICalculation", iri: "http://energy.linkeddata.es/em-kpi/ontology#KPICalculation", description: "KPI计算的定义结构。" },
+            { name: "KPICalculationComponent", iri: "http://energy.linkeddata.es/em-kpi/ontology#KPICalculationComponent", description: "KPI计算组件（假设、数据源等）。" }
+        ];
+
+        // 辅助函数：渲染 class 卡片
+        function renderClasses(filterText = "") {
+            const container = document.getElementById("classesContainer");
+            const lowerFilter = filterText.toLowerCase();
+            const filtered = ontologyClasses.filter(c => c.name.toLowerCase().includes(lowerFilter) || (c.description && c.description.toLowerCase().includes(lowerFilter)));
+            
+            if(filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-12 bg-gray-50 rounded-xl"><i class="fas fa-search-minus text-gray-400 text-2xl mb-2 block"></i><span class="text-gray-500">未找到相关类，请尝试其他关键词。</span></div>`;
+                return;
+            }
+            
+            let html = "";
+            filtered.forEach(cls => {
+                const superHtml = cls.superClasses && cls.superClasses.length ? `<div class="mt-2 flex flex-wrap gap-1"><span class="text-xs font-medium text-gray-500">父类：</span>${cls.superClasses.map(sc => `<span class="bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full text-xs font-mono">${sc}</span>`).join(' ')}</div>` : '';
+                const inRangeHtml = cls.isInRangeOf && cls.isInRangeOf.length ? `<div class="mt-1 text-xs"><span class="text-blue-600">↗ 关联属性: </span>${cls.isInRangeOf.map(p => `<code class="text-xs bg-gray-100 px-1 rounded">${p}</code>`).join(', ')}</div>` : '';
+                html += `
+                    <div class="class-card bg-white border border-gray-200 rounded-xl p-5 transition-all hover:shadow-md">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                            <div class="flex-1">
+                                <h3 class="text-xl font-semibold text-gray-800 flex items-center gap-2 break-all"><i class="fas fa-cube text-blue-500 text-sm"></i> ${cls.name}</h3>
+                                <div class="tag-iri text-gray-400 mt-0.5 break-all"><span class="text-gray-500">IRI: </span>${cls.iri}</div>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 mt-3 text-sm leading-relaxed">${cls.description || "本体中的关键实体，描述能源管理领域概念。"}</p>
+                        ${superHtml}
+                        ${inRangeHtml}
+                        ${cls.equivalentTo ? `<div class="mt-2 text-xs bg-indigo-50 p-2 rounded-md text-indigo-700"><i class="fas fa-equals"></i> 等价类: ${cls.equivalentTo}</div>` : ''}
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        // 动态生成目录 (TOC) 基于类名 + 锚点
+        function buildTOC() {
+            const tocList = document.getElementById("toc-list");
+            const mobileTocList = document.getElementById("mobile-toc-list");
+            if(!tocList) return;
+            let items = "";
+            ontologyClasses.forEach(cls => {
+                const anchorId = `class-${cls.name.toLowerCase().replace(/\s/g, '-')}`;
+                items += `<li><a href="#${anchorId}" class="toc-link block px-3 py-1.5 rounded-md text-gray-700 hover:bg-gray-50 transition truncate" data-class="${cls.name}">${cls.name}</a></li>`;
+            });
+            tocList.innerHTML = items;
+            if(mobileTocList) mobileTocList.innerHTML = items;
+            
+            // 添加锚点到实际卡片区域 (动态重建时要确保id)
+            setTimeout(() => {
+                document.querySelectorAll('.class-card').forEach((card, idx) => {
+                    const clsName = card.querySelector('h3')?.innerText;
+                    if(clsName) {
+                        const anchorId = `class-${clsName.toLowerCase().replace(/\s/g, '-')}`;
+                        if(!card.id) card.id = anchorId;
+                    }
+                });
+            }, 50);
+        }
+
+        // 更新高亮滚动效果 (简单高亮)
+        function initTocHighlight(){
+            const links = document.querySelectorAll('.toc-link');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if(entry.isIntersecting) {
+                        const id = entry.target.id;
+                        links.forEach(link => {
+                            link.classList.remove('active');
+                            if(link.getAttribute('href') === `#${id}`) link.classList.add('active');
+                        });
+                    }
+                });
+            }, { threshold: 0.3, rootMargin: "-60px 0px -30% 0px" });
+            document.querySelectorAll('.class-card').forEach(card => observer.observe(card));
+        }
+        
+        // 初始化页面
+        function init() {
+            renderClasses();
+            buildTOC();
+            setTimeout(initTocHighlight, 200);
+            // 过滤器
+            const filterInput = document.getElementById("classFilter");
+            if(filterInput){
+                filterInput.addEventListener("input", (e) => {
+                    renderClasses(e.target.value);
+                    buildTOC();   // 重建TOC保持同步可选，为了简单，过滤不影响toc内容，但保持视觉效果
+                });
+            }
+            // 移动端drawer
+            const toggleBtn = document.getElementById("mobile-nav-toggle");
+            const drawer = document.getElementById("mobile-drawer");
+            const closeDrawer = document.getElementById("close-drawer");
+            if(toggleBtn && drawer){
+                toggleBtn.addEventListener("click", ()=>{
+                    drawer.classList.remove("opacity-0", "invisible");
+                    drawer.classList.add("opacity-100", "visible");
+                    drawer.querySelector('.absolute')?.classList.remove("translate-x-full");
+                });
+                closeDrawer?.addEventListener("click", ()=>{
+                    drawer.classList.add("opacity-0", "invisible");
+                    drawer.querySelector('.absolute')?.classList.add("translate-x-full");
+                });
+                drawer.addEventListener("click", (e)=>{
+                    if(e.target === drawer) closeDrawer.click();
+                });
+            }
+        }
+        init();
+    </script>
+</body>
+</html>
